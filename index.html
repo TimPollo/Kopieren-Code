@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kopieren">
+<title>Kopieren</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101114;color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding: max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));}main{width:min(100%,360px);display:grid;gap:16px;text-align:center}button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:80px;border:0;border-radius:22px;background:#fff;color:#101114;font:700 23px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #79aaff;outline-offset:5px}button.ok{background:#a6efb5}svg{width:25px;height:25px;flex:none}#status{min-height:44px;font-size:14px;color:#b9bac2;margin:0}#manual{width:100%;background:#22242a;color:white;border:1px solid #555;border-radius:12px;padding:12px;font-size:16px;resize:none;overflow-wrap:anywhere;word-break:break-all} [hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<button id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span id="label">Kopieren</span></button>
+<p id="status" role="status" aria-live="polite"></p>
+<textarea id="manual" readonly hidden rows="3" aria-label="Text zum manuellen Kopieren"></textarea>
+</main>
+<script>
+'use strict';
+const VALUE = "da35cd60a288720dc64ad19b9eea4267c979e253ec1d34799f6176d8777731aa";
+const button=document.getElementById('copy'), label=document.getElementById('label'), status=document.getElementById('status'), manual=document.getElementById('manual');
+let timer;
+function legacyCopy(){
+ const field=document.createElement('textarea');field.value=VALUE;field.setAttribute('readonly','');field.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;';document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,VALUE.length);let ok=false;try{ok=document.execCommand('copy');}catch{}finally{field.remove();}return ok;
+}
+button.addEventListener('click',async()=>{
+ clearTimeout(timer);let ok=false;manual.hidden=true;
+ try{if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(VALUE);ok=true;}else{ok=legacyCopy();}}catch{ok=legacyCopy();}
+ if(ok){label.textContent='Kopiert!';status.textContent='In der Zwischenablage.';button.classList.add('ok');timer=setTimeout(()=>{label.textContent='Kopieren';status.textContent='';button.classList.remove('ok');},1600);}
+ else{button.classList.remove('ok');label.textContent='Kopieren';status.textContent='Bitte den markierten Text manuell kopieren.';manual.value=VALUE;manual.hidden=false;manual.focus();manual.select();manual.setSelectionRange(0,VALUE.length);}
+});
+if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script></body></html>
